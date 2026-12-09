@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plan de Rosie</title>
+<meta name="claude:search" content="Application mobile de suivi d'un plan d'entraînement de 12 semaines qui combine course à pied, renforcement et posture. On coche ses exercices, on note ses charges, on lance un minuteur de repos et on suit ses tests sur des graphiques. Design de dossard de course, gros boutons, fonctionne hors ligne.">
+<meta name="theme-color" content="#2b1d3a">
+<style>
+/* VOICE: encourageante, claire, pratique — une coach dans la poche.
+   IDEA: un dossard de course et un carnet d'entraînement plié dans la poche.
+   PICTURE: la carte « Aujourd'hui » en forme de dossard, gros numéro de semaine, la séance à faire.
+   COLOUR: prune profonde #2b1d3a, papier blanc, accent corail #ff5a3c, jaune soleil pour les réussites.
+   TYPE/LAYOUT: Barlow Condensed pour les chiffres et titres, Barlow pour le texte; une colonne, barre d'onglets en bas. */
+:root{color-scheme:light dark;
+--bg:light-dark(#f6f2ee,#17111f);--card:light-dark(#ffffff,#241a30);--ink:light-dark(#1d1426,#f3edf7);
+--mute:light-dark(#6c6175,#b6a9c2);--line:light-dark(#e6dde6,#3a2d48);--plum:#2b1d3a;--coral:#ff5a3c;--coral2:light-dark(#d63d20,#ff7a5f);
+--sun:#ffd23f;--ok:light-dark(#1f7a5a,#5fd3a5);--soft:light-dark(#fbe9e4,#3a2230)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Barlow,"Segoe UI",Roboto,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+h1,h2,h3,.num{font-family:"Barlow Condensed","Arial Narrow",Barlow,system-ui,sans-serif;line-height:1.05;margin:0}
+h1{font-size:34px}h2{font-size:26px;margin:22px 0 10px}h3{font-size:21px}
+p{margin:.4em 0}
+.wrap{max-width:720px;margin:0 auto;padding:16px}
+header.top{background:var(--plum);color:#fff;padding:18px 16px 14px}
+header.top .wrap{padding:0 0 0}
+.top small{color:#d9c9e6;font-size:15px}
+.bar{height:12px;border-radius:8px;background:rgba(255,255,255,.18);overflow:hidden;margin-top:10px}
+.bar>i{display:block;height:100%;background:var(--sun);border-radius:8px;transition:width .4s}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin:12px 0}
+.bib{background:#fff;color:#1d1426;border-radius:20px;padding:30px 20px 20px;position:relative;box-shadow:0 10px 30px rgba(43,29,58,.25);border:2px solid var(--coral)}
+.bib::before,.bib::after{content:"";position:absolute;top:12px;width:12px;height:12px;border-radius:50%;background:var(--bg);border:2px solid #d8cfd8}
+.bib::before{left:12px}.bib::after{right:12px}
+.bib .big{font-size:clamp(64px,22vw,110px);font-weight:800;color:var(--coral);letter-spacing:-1px}
+.bib .lab{font:700 15px Barlow,system-ui,sans-serif;color:#6c6175}
+.bib h3{font-size:28px;color:#1d1426}
+.btn{appearance:none;border:0;border-radius:14px;min-height:48px;padding:10px 18px;font:700 17px Barlow,system-ui,sans-serif;background:var(--coral);color:#fff;cursor:pointer}
+.btn.alt{background:transparent;color:var(--ink);border:2px solid var(--line)}
+.btn.sm{min-height:44px;padding:6px 14px;font-size:16px}
+.btn:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 10px;scroll-snap-type:x mandatory}
+.chip{flex:none;scroll-snap-align:start;min-width:52px;min-height:52px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:800 20px "Barlow Condensed",system-ui,sans-serif;cursor:pointer;position:relative}
+.chip.on{background:var(--plum);color:#fff;border-color:var(--plum)}
+.chip.lt{border-style:dashed}
+.chip .d{position:absolute;right:4px;top:3px;font-size:11px;color:var(--ok)}
+.sess{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:12px;align-items:center;cursor:pointer;width:100%;text-align:left;font:inherit;color:inherit}
+.letter{width:56px;height:56px;border-radius:14px;background:var(--soft);color:var(--coral2);display:grid;place-items:center;font:800 30px "Barlow Condensed",system-ui,sans-serif}
+.done .letter{background:var(--ok);color:#fff}
+.tag{display:inline-block;font-size:14px;font-weight:700;padding:2px 10px;border-radius:99px;background:var(--soft);color:var(--coral2)}
+.tag.light{background:light-dark(#fff4c7,#3b3317);color:light-dark(#7a5c00,#ffd23f)}
+.mute{color:var(--mute)}.s15{font-size:15px}
+.ex{border-top:1px solid var(--line);padding:14px 0}
+.ex:first-of-type{border-top:0}
+.exh{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;align-items:start}
+.ck{appearance:none;width:44px;height:44px;border-radius:12px;border:3px solid var(--line);background:var(--card);margin:0;cursor:pointer;display:grid;place-items:center}
+.ck:checked{background:var(--ok);border-color:var(--ok)}
+.ck:checked::after{content:"";width:12px;height:22px;border:solid #fff;border-width:0 4px 4px 0;transform:rotate(45deg) translate(-2px,-2px)}
+.rx{font:700 19px "Barlow Condensed",system-ui,sans-serif;color:var(--coral2)}
+details{margin-top:8px}
+summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center;color:var(--ink)}
+.var{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:6px}
+.var div{background:var(--bg);border-radius:12px;padding:10px;font-size:15px}
+ul.tips{margin:6px 0;padding-left:20px}
+.log{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:10px}
+.log label{font-size:14px;color:var(--mute);display:block}
+input,select,textarea{font:16px Barlow,system-ui,sans-serif;width:100%;min-height:44px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);padding:8px 10px}
+textarea{min-height:60px}
+.full{grid-column:1/-1}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--plum);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding-bottom:env(safe-area-inset-bottom);z-index:5}
+nav.tabs button{background:none;border:0;color:#d9c9e6;font:700 15px Barlow,system-ui,sans-serif;min-height:64px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+nav.tabs button.on{color:#fff;box-shadow:inset 0 4px 0 var(--coral)}
+nav.tabs svg{width:24px;height:24px}
+.ov{position:fixed;inset:0;background:rgba(23,17,31,.94);color:#fff;display:none;flex-direction:column;align-items:center;justify-content:center;z-index:9;padding:24px;text-align:center}
+.ov.on{display:flex}
+.ov .t{font:800 clamp(96px,34vw,180px) "Barlow Condensed",system-ui,sans-serif;line-height:1}
+.ov .w{font-size:22px;margin-bottom:8px}
+.ring{width:min(70vw,300px);height:min(70vw,300px);position:relative;display:grid;place-items:center}
+.ring svg{position:absolute;inset:0;transform:rotate(-90deg)}
+.fig{position:relative;height:190px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.note{background:var(--soft);border-radius:14px;padding:12px 14px;margin:10px 0;font-size:16px}
+.cite{font-size:14px;color:var(--mute)}
+table{border-collapse:collapse;width:100%;font-size:15px}td,th{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left}td.n,th.n{text-align:right;white-space:nowrap}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <h1>Le plan de Rosie</h1>
+  <small id="hdr">12 semaines · course, posture, bras, abdos</small>
+  <div class="bar" aria-label="Progression"><i id="pbar" style="width:0"></i></div>
+  <small id="ptxt"></small>
+</div></header>
+<main class="wrap" id="main"></main>
+
+<nav class="tabs" aria-label="Sections">
+  <button data-v="today"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Aujourd'hui</button>
+  <button data-v="plan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Plan</button>
+  <button data-v="tests"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19V5M4 19h16M7 15l4-4 3 3 5-6"/></svg>Tests</button>
+  <button data-v="guide"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/></svg>Guide</button>
+</nav>
+
+<div class="ov" id="ov" role="dialog" aria-modal="true" aria-label="Minuteur">
+  <div class="w" id="ovw">Repos</div>
+  <div class="ring"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="none" stroke="rgba(255,255,255,.15)" stroke-width="6"/><circle id="ovc" cx="50" cy="50" r="46" fill="none" stroke="#ff5a3c" stroke-width="6" stroke-linecap="round" stroke-dasharray="289" stroke-dashoffset="0"/></svg><div class="t num" id="ovt">60</div></div>
+  <div class="row" style="justify-content:center;margin-top:20px">
+    <button class="btn alt sm" id="ovm" style="color:#fff">−15 s</button>
+    <button class="btn sm" id="ovp">Pause</button>
+    <button class="btn alt sm" id="ovpl" style="color:#fff">+15 s</button>
+  </div>
+  <button class="btn alt" id="ovx" style="color:#fff;margin-top:16px">Fermer</button>
+</div>
+
+<script>
+{
+/* ---------- Exercices ---------- */
+// r: prescription par phase [P1 sem.1-3, P2 sem.5-7, P3 sem.9-11]; w: poids suggéré par phase; t: secondes si exercice chronométré
+const EX={
+ echauf:{n:"Échauffement + posture",d:"5 min de marche rapide ou de petits sauts sur place, puis 10 rentrées du menton, 8 « ouvertures du livre » par côté et 10 cercles de chevilles par côté.",tips:["Commence doucement, la cheville doit être bien chaude avant de courir.","Rentrée du menton : glisse la tête vers l'arrière comme pour faire un double menton, sans pencher la tête.","Ouverture du livre : couchée sur le côté, genoux pliés, ouvre le bras du dessus vers le sol derrière toi en suivant la main des yeux."],easy:"Marche seulement.",hard:"Ajoute 10 fentes marchées.",r:["5 min","5 min","5 min"],rest:0,noset:1},
+ goblet:{n:"Squat gobelet",d:"Tiens un haltère contre ta poitrine et descends comme pour t'asseoir sur une chaise basse, puis remonte en poussant dans tout le pied.",tips:["Pieds largeur d'épaules, orteils un peu vers l'extérieur.","Genoux dans l'axe des orteils, ils ne rentrent pas vers l'intérieur.","Poitrine fière, dos long, descends jusqu'à ce que les cuisses soient à peu près parallèles au sol."],easy:"Squat vers une chaise (touche la chaise et remonte).",hard:"Descente lente sur 3 secondes, ou pause de 2 s en bas.",r:["12","10-12","8-10"],w:["10 à 15 lb","15 à 20 lb","20 à 25 lb"],rest:60},
+ fente:{n:"Fente arrière",d:"Debout, un haltère dans chaque main, recule une jambe et descends le genou arrière vers le sol, puis reviens. Fais toutes les répétitions d'un côté, puis de l'autre.",tips:["Le poids reste surtout sur le talon de la jambe avant.","Le genou avant ne s'effondre pas vers l'intérieur.","Tronc droit, regard devant."],easy:"Sans poids, en te tenant à un mur.",hard:"Pied arrière surélevé sur une chaise (squat bulgare).",r:["8 / côté","10 / côté","8-10 / côté"],w:["sans poids, puis 2 × 5 lb","2 × 10 lb","2 × 15 lb"],rest:60},
+ rdl:{n:"Soulevé de terre roumain",d:"Haltères devant les cuisses, genoux légèrement pliés : penche-toi en poussant les fesses vers l'arrière, haltères le long des jambes, puis remonte en serrant les fesses.",tips:["Imagine fermer un tiroir avec tes fesses derrière toi.","Dos plat du début à la fin, haltères près des jambes.","Arrête la descente quand tu sens l'arrière des cuisses tirer (souvent à mi-tibia)."],easy:"Sans poids, mains sur les hanches.",hard:"Sur une jambe (l'autre recule derrière), un haltère.",r:["12","10-12","8-10"],w:["2 × 10 lb","2 × 15 lb","2 × 20 lb"],rest:60},
+ pont:{n:"Pont fessier",d:"Couchée sur le dos, genoux pliés, pieds au sol : soulève les hanches en serrant les fesses jusqu'à former une ligne genoux-hanches-épaules, puis redescends.",tips:["Pousse dans les talons.","Serre les fesses 2 s en haut, sans cambrer le bas du dos.","Côtes vers le bas, ventre légèrement engagé."],easy:"Deux jambes sans poids.",hard:"Sur une jambe avec un haltère sur la hanche.",r:["12","10 / côté (une jambe)","10-12 / côté"],w:["haltère 15 à 25 lb sur les hanches","poids du corps","5 à 10 lb sur la hanche"],rest:45},
+ abd:{n:"Abduction de hanche couchée",d:"Couchée sur le côté, jambe du dessous pliée, lève la jambe du dessus tendue, légèrement vers l'arrière, puis redescends lentement. Remplace la planche latérale pour les côtés des hanches.",tips:["Orteils vers l'avant ou un peu vers le sol, pas vers le plafond.","Hanches empilées, ne roule pas vers l'arrière.","Monte d'environ 30-40 cm, lentement, 1 s de pause en haut."],easy:"Amplitude plus petite.",hard:"Haltère posé sur la cuisse.",r:["12 / côté","15 / côté","12-15 / côté"],w:["poids du corps","5 lb sur la cuisse","10 lb sur la cuisse"],rest:30},
+ mollet:{n:"Montées sur la pointe",d:"Debout sur une marche, talons dans le vide, monte sur la pointe puis redescends lentement sous la marche. Excellent pour la cheville et les mollets.",tips:["Monte en 1 s, redescends en 3 s.","Garde la cheville bien droite, sans rouler vers l'extérieur.","Tiens-toi au mur seulement pour l'équilibre."],easy:"Deux pieds au sol plat.",hard:"Une jambe avec un haltère dans la main du même côté.",r:["15 (deux pieds) → 10 / côté (une jambe) en sem. 2","12 / côté (une jambe)","12 / côté (une jambe + haltère)"],w:["poids du corps","poids du corps","10 à 15 lb"],rest:45},
+ deadbug:{n:"Dead bug (insecte mort)",d:"Couchée sur le dos, bras vers le plafond, genoux pliés à 90° au-dessus des hanches. Allonge un bras et la jambe opposée vers le sol, reviens, change de côté.",tips:["Le bas du dos reste collé au sol, c'est la clé.","Expire en allongeant.","Lentement : 2 à 3 s par mouvement."],easy:"Bouge seulement les jambes, une à la fois.",hard:"Haltère de 5 lb dans chaque main.",r:["8 / côté","10 / côté","10 / côté"],w:["poids du corps","poids du corps","2 × 5 lb"],rest:30},
+ birddog:{n:"Bird dog (chien d'arrêt)",d:"À quatre pattes, allonge un bras devant et la jambe opposée derrière, tiens 2 s, reviens. Change de côté.",tips:["Le dos reste plat comme une table : imagine un verre d'eau dessus.","Pousse le sol avec la main d'appui.","Ne lève pas la jambe plus haut que la hanche."],easy:"Seulement la jambe, ou seulement le bras.",hard:"Ramène le coude vers le genou sous le ventre entre chaque extension.",r:["8 / côté","10 / côté","10 / côté, tenue 3 s"],rest:30},
+ row:{n:"Rowing à un bras",d:"Une main et un genou sur une chaise ou un sofa, tire l'haltère vers la hanche, coude près du corps, puis redescends.",tips:["Pense « coude dans la poche arrière ».","Épaule loin de l'oreille, omoplate qui glisse vers la colonne.","Dos plat, sans tourner le tronc."],easy:"Haltère plus léger, pause en haut.",hard:"3 s de descente ou haltère suivant.",r:["12 / côté","10-12 / côté","8-10 / côté"],w:["10 à 15 lb","15 à 20 lb","20 à 25 lb"],rest:60},
+ pompe:{n:"Pompes",d:"Mains un peu plus larges que les épaules, corps droit des genoux (ou des pieds) à la tête, descends la poitrine vers le sol et repousse.",tips:["Coudes à environ 45° du corps, pas en croix.","Ventre et fesses serrés : le corps bouge d'un bloc.","Descends tant que la forme reste parfaite, même si c'est partiel."],easy:"Mains sur un comptoir ou un sofa (pompes inclinées).",hard:"Sur les pieds, mains sur une marche, puis au sol.",r:["5-6 (genoux)","6-8 (genoux)","8-10 (genoux) ou 4-6 inclinées sur les pieds"],w:["poids du corps","poids du corps","poids du corps"],rest:75},
+ press:{n:"Développé épaules",d:"Debout ou assise, haltères à hauteur des épaules, pousse-les au-dessus de la tête, puis redescends lentement.",tips:["Côtes vers le bas, ne cambre pas le dos.","Pousse un peu vers l'arrière pour finir bras alignés avec les oreilles.","Descends jusqu'au menton."],easy:"Un bras à la fois, assise.",hard:"Debout sur un pied, ou 3 s de descente.",r:["12","10-12","8-10"],w:["2 × 5 lb","2 × 10 lb","2 × 10 lb (15 lb si facile)"],rest:60},
+ oiseau:{n:"Oiseau (élévations arrière)",d:"Penchée vers l'avant, dos plat, bras qui pendent : ouvre les bras sur les côtés comme des ailes, coudes légèrement pliés, puis redescends.",tips:["Serre les omoplates ensemble en haut.","Les épaules restent loin des oreilles.","Petits poids, mouvement lent et contrôlé."],easy:"Couchée sur le ventre sur un banc ou un sofa.",hard:"Pause de 2 s en haut.",r:["12","12-15","12-15"],w:["2 × 5 lb","2 × 5 lb","2 × 5 lb, pause 2 s"],rest:45},
+ yt:{n:"Y-T au sol",d:"Couchée sur le ventre, front sur une serviette, lève les bras en Y (pouces vers le haut) puis en T. Tiens 2 s chaque fois.",tips:["Rentre légèrement le menton, ne lève pas la tête.","Le mouvement vient du milieu du dos, entre les omoplates.","Lent et contrôlé, petite amplitude, c'est normal."],easy:"Fais seulement le T.",hard:"Tenue de 4 s, ou des haltères de 5 lb.",r:["8 de chaque","10 de chaque","10 de chaque, tenue 3 s"],w:["poids du corps","poids du corps","poids du corps ou 5 lb"],rest:30},
+ curl:{n:"Curl biceps",d:"Debout, haltères le long du corps, paumes vers l'avant : plie les coudes pour monter les haltères, puis redescends lentement.",tips:["Coudes collés aux côtés.","Pas d'élan avec le dos.","3 s pour redescendre."],easy:"Un bras à la fois.",hard:"Haltère suivant, ou pause à mi-chemin.",r:["12","10-12","10-12"],w:["2 × 10 lb","2 × 10 à 15 lb","2 × 15 lb"],rest:45},
+ tric:{n:"Extension triceps au-dessus de la tête",d:"Tiens un haltère à deux mains au-dessus de la tête, plie les coudes pour descendre l'haltère derrière la tête, puis tends les bras.",tips:["Coudes pointés vers l'avant, près de la tête.","Côtes vers le bas, pas de cambrure.","Seuls les avant-bras bougent."],easy:"Assise, ou triceps « kickback » penchée avec 5 lb.",hard:"Haltère suivant, 3 s de descente.",r:["12","10-12","10-12"],w:["10 lb","15 lb","20 lb"],rest:45},
+ menton:{n:"Rentrée du menton couchée",d:"Couchée sur le dos, glisse la tête vers l'arrière en rentrant le menton (double menton), comme pour faire « oui » tout petit. Tiens 5 s.",tips:["Le derrière de la tête glisse sur le sol, il ne se soulève pas.","Les muscles à l'avant du cou travaillent doucement, pas les grosses cordes.","Respire normalement."],easy:"Debout dos au mur.",hard:"Soulève la tête de 1 cm après la rentrée, tiens 5 s.",r:["10 × 5 s","10 × 5 s","10 × 8 s"],rest:20},
+ planche:{n:"Planche sur les avant-bras",d:"Sur les avant-bras et les orteils, corps droit de la tête aux talons. Tiens le temps indiqué.",tips:["Serre fesses et ventre, coudes sous les épaules.","Pousse le sol pour arrondir légèrement le haut du dos.","Arrête dès que les hanches tombent."],easy:"Sur les genoux.",hard:"Lève un pied 2 s en alternance.",r:["25 s","35 s","45 s"],t:[25,35,45],rest:45},
+ etir:{n:"Étirements posture et hanches",d:"Pectoraux au cadre de porte (2 × 30 s par côté), fléchisseurs de hanche à genou (30 s par côté), chat-vache (8 lents), côté du cou (30 s par côté, oreille vers l'épaule).",tips:["Respire lentement, aucun étirement ne doit faire mal.","Cadre de porte : avant-bras sur le cadre, coude à hauteur d'épaule, avance doucement.","Hanche : serre la fesse de la jambe arrière pour bien sentir l'avant de la hanche."],easy:"Tiens 20 s.",hard:"Ajoute 8 ouvertures du livre par côté.",r:["6 min","6 min","6 min"],rest:0,noset:1}
+};
+
+/* ---------- Plan ---------- */
+const RUN={ // [A, B, C] par semaine
+1:["Marche-course : 6 × (2 min course facile + 1 min marche) = 18 min","Marche-course : 6 × (2 min course + 1 min marche) = 18 min","Marche-course : 7 × (3 min course + 1 min marche) = 28 min"],
+2:["Marche-course : 5 × (4 min course + 1 min marche) = 25 min","Marche-course : 5 × (4 min course + 1 min marche) = 25 min","Marche-course : 4 × (7 min course + 1 min marche) = 32 min"],
+3:["25 min de course facile en continu","25 min de course facile en continu","35 min de course facile en continu (sortie longue)"],
+4:["20 min facile","Test 3 km : 10 min facile, puis 3 km à ton meilleur effort contrôlé, 5 min de marche (seulement si la cheville est à 0-2/10)","30 min facile"],
+5:["25 min facile","30 min : 20 min facile + 6 accélérations de 20 s (1 min de marche entre)","38 min facile (sortie longue)"],
+6:["30 min facile","30 min : 10 min facile + 6 × (1 min soutenu + 1 min 30 facile) + 5 min facile","40 min facile (sortie longue)"],
+7:["30 min facile","35 min : 10 min facile + 5 × (2 min soutenu + 1 min 30 facile) + 7 min facile","45 min facile (sortie longue)"],
+8:["25 min facile","Test 3 km : 10 min facile, 3 km à ton meilleur effort contrôlé, 5 min de marche","38 min facile"],
+9:["30 min facile","40 min : 10 min facile + 4 × (4 min tempo + 2 min facile) + 6 min facile","45 min facile (sortie longue)"],
+10:["35 min facile","40 min : 10 min facile + 3 × (6 min tempo + 2 min facile) + 6 min facile","48 min facile (sortie longue)"],
+11:["35 min facile","40 min : 10 min facile + 2 × (10 min tempo + 3 min facile) + 4 min facile","50 min facile (sortie longue)"],
+12:["25 min facile","Test 3 km final : 10 min facile, 3 km à ton meilleur effort contrôlé, 5 min de marche","35 min facile, pour le plaisir"]};
+const SESS={
+ A:{t:"Hanches, tronc et cheville + course facile",ex:["echauf","goblet","fente","rdl","pont","abd","mollet","deadbug","birddog"],run:0,order:"Renforcement d'abord, course ensuite (comme dans l'étude Run RCT). Fais les exercices en duos : 1 série du premier, 1 série du second, puis repos.",duo:"Duos : squat + dead bug · fente + bird dog · soulevé roumain + abduction · pont + montées sur la pointe."},
+ B:{t:"Course + haut du dos, posture et bras",ex:["echauf","row","pompe","press","oiseau","yt","curl","tric","menton"],run:1,order:"Course d'abord, renforcement ensuite : le haut du corps ne fatigue pas tes jambes pour la course.",duo:"Duos : rowing + pompes · développé + oiseau · curl + triceps · Y-T + rentrée du menton."},
+ C:{t:"Sortie longue + gainage et étirements",ex:["echauf","planche","pont","yt","deadbug","menton","etir"],run:2,order:"Course d'abord, puis un court circuit de 15 min pour le tronc et la posture.",duo:"Circuit : enchaîne planche, pont, Y-T, dead bug, rentrée du menton, puis repos 60 s. 2 tours (3 tours en semaines 5 à 11)."}
+};
+const LIGHT=[4,8,12];
+function phase(w){return w<=4?0:w<=8?1:2}
+function sets(w,id){
+ const e=EX[id]; if(e.noset) return "";
+ if(LIGHT.includes(w)) return "2";
+ if(w<=3) return "2";
+ if(w<=7) return "3";
+ return (id==="goblet"||id==="row"||id==="rdl")?"4":"3";
+}
+function rx(w,id,s){
+ const e=EX[id],p=phase(w),lt=LIGHT.includes(w);
+ const reps=e.r[p];
+ if(e.noset) return reps;
+ let st=sets(w,id); if(s==="C"&&!e.noset) st=(w>=5&&w<=11&&!lt)?"3 tours":"2 tours";
+ const rir=lt?"garde 4 répétitions en réserve":(w<=3?"garde 3 répétitions en réserve":"garde 2 répétitions en réserve");
+ return st+" × "+reps+(e.t?"":"")+" · "+rir;
+}
+
+/* ---------- Stockage ---------- */
+const KEY="rosie-plan-v1";
+let S={done:{},sess:{},log:{},tests:[]};
+let canSave=true;
+try{const raw=localStorage.getItem(KEY); if(raw){const o=JSON.parse(raw); S=Object.assign(S,o);} }catch(e){canSave=false}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){canSave=false}}
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+let view="today",wk=null,cur=null;
+const ORDER=[];for(let w=1;w<=12;w++)for(const s of["A","B","C"])ORDER.push(w+"-"+s);
+function nextSess(){return ORDER.find(k=>!S.sess[k])||null}
+function items(w,s){return ["run",...SESS[s].ex]}
+function checkSess(w,s){const k=w+"-"+s;const all=items(w,s).every(i=>S.done[k+"-"+i]);if(all)S.sess[k]=true;save()}
+
+function progress(){
+ const n=Object.keys(S.sess).filter(k=>S.sess[k]).length;
+ document.getElementById("pbar").style.width=(n/36*100)+"%";
+ const nx=nextSess();
+ document.getElementById("ptxt").textContent=n+" séances sur 36 · "+Math.round(n/36*100)+" %"+(nx?" · semaine "+nx.split("-")[0]:" · plan terminé !");
+}
+
+/* ---------- Vues ---------- */
+const M=document.getElementById("main");
+function render(){
+ progress();
+ document.querySelectorAll("nav.tabs button").forEach(b=>b.classList.toggle("on",b.dataset.v===view||(view==="sess"&&b.dataset.v==="plan")));
+ if(view==="today")vToday();else if(view==="plan")vPlan();else if(view==="sess")vSess();else if(view==="tests")vTests();else vGuide();
+ window.scrollTo(0,0);
+}
+function sessCard(w,s){
+ const k=w+"-"+s,d=S.sess[k],n=items(w,s).filter(i=>S.done[k+"-"+i]).length,tot=items(w,s).length;
+ return `<div class="card ${d?"done":""}"><button class="sess" data-open="${k}" style="background:none;border:0;padding:0"><span class="letter">${d?"✓":s}</span><span><b>Séance ${s}</b><br><span class="s15 mute">${SESS[s].t}</span></span><span class="tag">${n}/${tot}</span></button></div>`;
+}
+function vToday(){
+ const nx=nextSess();
+ if(!nx){M.innerHTML=`<div class="bib"><div class="lab">Bravo Rosie !</div><div class="big num">12/12</div><h3>Tu as terminé les 12 semaines.</h3><p>Fais tes tests finaux dans l'onglet Tests et compare avec ton point de départ.</p></div>`;return}
+ const [w,s]=nx.split("-"),W=+w,lt=LIGHT.includes(W);
+ M.innerHTML=`<div class="bib">
+  <div class="lab">Prochaine séance · semaine</div>
+  <div class="row" style="align-items:flex-end;gap:16px"><div class="big num">${W}</div><div style="padding-bottom:14px"><div class="num" style="font-size:44px;font-weight:800;color:#2b1d3a">Séance ${s}</div>${lt?'<span class="tag light">Semaine plus légère</span>':""}</div></div>
+  <h3>${SESS[s].t}</h3>
+  <p style="color:#4a3f52">🏃 ${esc(RUN[W][SESS[s].run])}</p>
+  <div class="row" style="margin-top:12px"><button class="btn" data-open="${nx}">Commencer la séance</button><button class="btn alt sm" style="color:#1d1426" data-timer="60">Minuteur</button></div>
+ </div>
+ <h2>Cette semaine</h2>
+ ${["A","B","C"].map(x=>sessCard(W,x)).join("")}
+ <div class="note">Place tes 3 séances quand tu veux, avec idéalement un jour de repos entre deux. Si la cheville dépasse 3/10 pendant ou le lendemain matin, va voir l'onglet Guide → « Si j'ai mal ».</div>
+ ${canSave?"":'<div class="note">Attention : ce navigateur ne permet pas de sauvegarder tes cases cochées. Ouvre le fichier directement dans Safari ou Chrome sur ton téléphone.</div>'}`;
+}
+function vPlan(){
+ const nx=nextSess();if(wk==null)wk=nx?+nx.split("-")[0]:12;
+ const ph=["Phase 1 · reprise et apprentissage","Phase 2 · construction","Phase 3 · intensité"][phase(wk)];
+ M.innerHTML=`<h2 style="margin-top:6px">Semaines</h2>
+ <div class="chips">${Array.from({length:12},(_,i)=>{const w=i+1,dn=["A","B","C"].every(s=>S.sess[w+"-"+s]);return `<button class="chip ${w===wk?"on":""} ${LIGHT.includes(w)?"lt":""}" data-wk="${w}" aria-label="Semaine ${w}">${w}${dn?'<span class="d">✓</span>':""}</button>`}).join("")}</div>
+ <div class="row"><h2 style="margin:6px 0">Semaine ${wk}</h2>${LIGHT.includes(wk)?'<span class="tag light">Semaine plus légère + tests</span>':""}</div>
+ <p class="mute s15">${LIGHT.includes(wk)?"Moins de séries et de course pour laisser ton corps assimiler le travail. Refais tes tests cette semaine.":ph}</p>
+ ${["A","B","C"].map(s=>sessCard(wk,s)).join("")}`;
+ const on=M.querySelector(".chip.on");if(on)on.scrollIntoView({inline:"center",block:"nearest"});
+}
+function vSess(){
+ const [w,s]=cur.split("-"),W=+w,X=SESS[s],k=cur;
+ const exHtml=X.ex.map(id=>{
+  const e=EX[id],key=k+"-"+id,L=S.log[key]||{},p=phase(W);
+  const timeBtn=e.t?`<button class="btn sm" data-timer="${e.t[p]}" data-work="1">Gainage ${e.t[p]} s</button>`:"";
+  const restBtn=e.rest?`<button class="btn alt sm" data-timer="${e.rest}">Repos ${e.rest} s</button>`:"";
+  return `<div class="ex"><div class="exh"><input type="checkbox" class="ck" data-ck="${key}" ${S.done[key]?"checked":""} aria-label="Fait : ${esc(e.n)}">
+   <div><h3>${esc(e.n)}</h3><div class="rx">${esc(rx(W,id,s))}</div>
+   ${e.w&&s!=="C"?`<div class="s15">Poids suggéré : <b>${esc(e.w[p])}</b> · repos ${e.rest} s</div>`:""}
+   <p class="s15 mute">${esc(e.d)}</p>
+   <div class="row">${timeBtn}${restBtn}</div>
+   <details><summary>Technique et variantes</summary><ul class="tips">${e.tips.map(t=>"<li>"+esc(t)+"</li>").join("")}</ul>
+   <div class="var"><div><b>Plus facile</b><br>${esc(e.easy)}</div><div><b>Plus difficile</b><br>${esc(e.hard)}</div></div></details>
+   ${e.noset?"":`<div class="log"><div><label for="w_${key}">Poids utilisé</label><input id="w_${key}" data-lg="${key}" data-f="w" value="${esc(L.w)}" placeholder="ex. 15 lb"></div>
+   <div><label for="e_${key}">Effort (1 à 10)</label><select id="e_${key}" data-lg="${key}" data-f="e"><option value="">–</option>${[...Array(10)].map((_,i)=>`<option ${String(L.e)===String(i+1)?"selected":""}>${i+1}</option>`).join("")}</select></div>
+   <div class="full"><label for="c_${key}">Commentaire</label><input id="c_${key}" data-lg="${key}" data-f="c" value="${esc(L.c)}" placeholder="ex. facile, prochaine fois 20 lb"></div></div>`}
+   </div></div></div>`}).join("");
+ const runKey=k+"-run",RL=S.log[runKey]||{};
+ const runHtml=`<div class="ex"><div class="exh"><input type="checkbox" class="ck" data-ck="${runKey}" ${S.done[runKey]?"checked":""} aria-label="Course faite">
+  <div><h3>🏃 Course</h3><div class="rx">${esc(RUN[W][X.run])}</div>
+  <p class="s15 mute"><b>Facile</b> = tu peux parler en phrases complètes. <b>Soutenu</b> = tu peux dire quelques mots. <b>Tempo</b> = « confortablement difficile », des phrases courtes. Échauffement : 5 min de marche rapide. Retour au calme : 5 min de marche.</p>
+  <div class="log"><div><label for="w_${runKey}">Distance ou temps</label><input id="w_${runKey}" data-lg="${runKey}" data-f="w" value="${esc(RL.w)}" placeholder="ex. 3,2 km"></div>
+  <div><label for="e_${runKey}">Cheville (0 à 10)</label><select id="e_${runKey}" data-lg="${runKey}" data-f="e"><option value="">–</option>${[...Array(11)].map((_,i)=>`<option ${String(RL.e)===String(i)?"selected":""}>${i}</option>`).join("")}</select></div>
+  <div class="full"><label for="c_${runKey}">Commentaire</label><input id="c_${runKey}" data-lg="${runKey}" data-f="c" value="${esc(RL.c)}" placeholder="ex. bonnes sensations"></div></div></div></div></div>`;
+ const runFirst=s!=="A";
+ const strength=`<div class="card"><h3>Renforcement</h3><p class="s15">${esc(X.duo)}</p>${exHtml}</div>`;
+ const run=`<div class="card">${runHtml}</div>`;
+ M.innerHTML=`<button class="btn alt sm" data-back="1">← Semaine ${W}</button>
+ <div class="row" style="margin-top:14px"><h2 style="margin:0">Semaine ${W} · Séance ${s}</h2>${LIGHT.includes(W)?'<span class="tag light">Légère</span>':""}</div>
+ <p><b>${X.t}</b></p><div class="note">${esc(X.order)}</div>
+ ${runFirst?run+strength:strength+run}
+ <button class="btn" style="width:100%;margin:8px 0 20px" data-finish="${k}">${S.sess[k]?"Séance terminée ✓ (annuler)":"Marquer la séance comme terminée"}</button>`;
+}
+const TM=[{k:"planche",n:"Planche",u:"s",up:1},{k:"pompes",n:"Pompes (genoux)",u:"",up:1},{k:"km3",n:"Temps sur 3 km",u:"min",up:0},{k:"equi",n:"Équilibre cheville",u:"s",up:1}];
+function vTests(){
+ const t=[...S.tests].sort((a,b)=>a.d<b.d?-1:1);
+ M.innerHTML=`<h2 style="margin-top:6px">Mes tests</h2><p class="s15 mute">Entre tes résultats de départ maintenant, puis refais les tests en semaines 4, 8 et 12.</p>
+ ${TM.map(m=>`<div class="card"><div class="row" style="justify-content:space-between"><h3>${m.n}</h3><span class="tag">${(()=>{const v=t.filter(x=>x[m.k]!=null&&x[m.k]!=="");return v.length?fmt(m,v[v.length-1][m.k]):"pas encore"})()}</span></div><div class="fig"><svg data-ch="${m.k}" role="img" aria-label="Graphique ${m.n}"></svg></div></div>`).join("")}
+ <div class="card"><h3>Ajouter un test</h3>
+ <form id="tf" class="log">
+  <div class="full"><label for="td">Date</label><input type="date" id="td" required></div>
+  <div><label for="tp">Planche (secondes)</label><input id="tp" inputmode="numeric" placeholder="45"></div>
+  <div><label for="to">Pompes sur les genoux</label><input id="to" inputmode="numeric" placeholder="5"></div>
+  <div><label for="tk">3 km (minutes, ex. 21:30)</label><input id="tk" placeholder="21:30"></div>
+  <div><label for="te">Équilibre jambe blessée (s, max 30)</label><input id="te" inputmode="numeric" placeholder="30"></div>
+  <div class="full"><button class="btn" style="width:100%">Enregistrer</button></div>
+ </form>
+ <p class="s15 mute">Photo de posture : prends-toi de profil, debout naturellement, au même endroit à chaque test. Compare la position de l'oreille par rapport à l'épaule.</p></div>
+ <div class="card scroll"><table><thead><tr><th>Date</th><th class="n">Planche</th><th class="n">Pompes</th><th class="n">3 km</th><th class="n">Équil.</th><th></th></tr></thead><tbody>
+ ${t.map((x,i)=>`<tr><td>${esc(x.d)}</td><td class="n">${x.planche??"–"}</td><td class="n">${x.pompes??"–"}</td><td class="n">${x.km3!=null?fmt(TM[2],x.km3):"–"}</td><td class="n">${x.equi??"–"}</td><td class="n"><button class="btn alt sm" data-del="${esc(x.d)}|${i}" aria-label="Supprimer">✕</button></td></tr>`).join("")}
+ </tbody></table></div>`;
+ const n=new Date();document.getElementById("td").value=n.getFullYear()+"-"+String(n.getMonth()+1).padStart(2,"0")+"-"+String(n.getDate()).padStart(2,"0");
+ drawCharts();
+}
+function fmt(m,v){if(m.k==="km3"){const mi=Math.floor(v),se=Math.round((v-mi)*60);return mi+":"+String(se).padStart(2,"0")}return v+(m.u?" "+m.u:"")}
+function drawCharts(){
+ const t=[...S.tests].sort((a,b)=>a.d<b.d?-1:1);
+ document.querySelectorAll("svg[data-ch]").forEach(s=>{
+  const m=TM.find(x=>x.k===s.dataset.ch),pts=t.filter(x=>x[m.k]!=null&&x[m.k]!=="");
+  const Wd=s.clientWidth||300,H=s.clientHeight||190,pl=36,pr=14,pt=18,pb=26;
+  if(!pts.length){s.innerHTML=`<text x="${Wd/2}" y="${H/2}" text-anchor="middle" fill="currentColor" opacity=".6" font-size="15">Aucune donnée pour l'instant</text>`;return}
+  const vs=pts.map(p=>+p[m.k]),mn=Math.min(...vs),mx=Math.max(...vs),pad=(mx-mn)*.2||Math.max(1,mx*.15),lo=Math.max(0,mn-pad),hi=mx+pad;
+  const X=i=>pts.length===1?(pl+Wd-pr)/2:pl+i*(Wd-pl-pr)/(pts.length-1),Y=v=>pt+(hi-v)/(hi-lo)*(H-pt-pb);
+  let g=`<line x1="${pl}" x2="${Wd-pr}" y1="${H-pb}" y2="${H-pb}" stroke="currentColor" opacity=".2"/>`;
+  [lo,hi].forEach(v=>g+=`<text x="${pl-6}" y="${Y(v)+5}" text-anchor="end" font-size="13" fill="currentColor" opacity=".6">${m.k==="km3"?fmt(m,v):Math.round(v)}</text>`);
+  g+=`<polyline fill="none" stroke="#ff5a3c" stroke-width="3" stroke-linejoin="round" points="${pts.map((p,i)=>X(i)+","+Y(+p[m.k])).join(" ")}"/>`;
+  pts.forEach((p,i)=>{g+=`<circle cx="${X(i)}" cy="${Y(+p[m.k])}" r="6" fill="#ff5a3c" stroke="#fff" stroke-width="2"/>`;
+   if(Wd>=320||i===0||i===pts.length-1)g+=`<text x="${X(i)}" y="${H-8}" text-anchor="middle" font-size="12" fill="currentColor" opacity=".6">${esc(p.d.slice(5).replace("-","/"))}</text>`});
+  s.innerHTML=g;
+ });
+}
+function vGuide(){M.innerHTML=document.getElementById("guide").innerHTML;
+ const ta=document.getElementById("bk");if(ta)ta.value="";}
+
+/* ---------- Minuteur ---------- */
+const ov=document.getElementById("ov"),ovt=document.getElementById("ovt"),ovc=document.getElementById("ovc"),ovw=document.getElementById("ovw"),ovp=document.getElementById("ovp");
+let tLeft=0,tTot=0,tInt=null,paused=false,actx=null,phaseW="";
+function beep(f,d){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=f;o.connect(g);g.connect(actx.destination);g.gain.setValueAtTime(.25,actx.currentTime);o.start();o.stop(actx.currentTime+d)}catch(e){}}
+function startTimer(sec,work){
+ clearInterval(tInt);paused=false;ovp.textContent="Pause";ov.classList.add("on");
+ if(work){phaseW="prep";tLeft=3;tTot=3;ovw.textContent="Prépare-toi";workSec=sec}else{phaseW="rest";tLeft=sec;tTot=sec;ovw.textContent="Repos"}
+ beep(660,.08);paint();tInt=setInterval(tick,1000);
+}
+let workSec=0;
+function tick(){if(paused)return;tLeft--;
+ if(tLeft<=3&&tLeft>0)beep(880,.08);
+ if(tLeft<=0){
+  if(phaseW==="prep"){phaseW="work";tLeft=workSec;tTot=workSec;ovw.textContent="Gainage : tiens bon !";beep(990,.3)}
+  else{clearInterval(tInt);tLeft=0;beep(1200,.5);try{navigator.vibrate&&navigator.vibrate([300,100,300])}catch(e){}ovw.textContent=phaseW==="work"?"Bravo, c'est fini !":"C'est reparti !"}
+ }paint()}
+function paint(){ovt.textContent=tLeft;ovc.setAttribute("stroke-dashoffset",289*(1-(tTot?tLeft/tTot:0)))}
+ovp.onclick=()=>{paused=!paused;ovp.textContent=paused?"Reprendre":"Pause"};
+document.getElementById("ovpl").onclick=()=>{tLeft+=15;tTot=Math.max(tTot,tLeft);paint()};
+document.getElementById("ovm").onclick=()=>{tLeft=Math.max(1,tLeft-15);paint()};
+document.getElementById("ovx").onclick=()=>{clearInterval(tInt);ov.classList.remove("on")};
+
+/* ---------- Événements ---------- */
+document.querySelector("nav.tabs").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;view=b.dataset.v;if(view==="plan")wk=null;render()});
+M.addEventListener("click",e=>{
+ const o=e.target.closest("[data-open]");if(o){cur=o.dataset.open;wk=+cur.split("-")[0];view="sess";render();return}
+ const c=e.target.closest("[data-wk]");if(c){wk=+c.dataset.wk;vPlan();return}
+ if(e.target.closest("[data-back]")){view="plan";render();return}
+ const t=e.target.closest("[data-timer]");if(t){startTimer(+t.dataset.timer,!!t.dataset.work);return}
+ const f=e.target.closest("[data-finish]");if(f){const k=f.dataset.finish;S.sess[k]=!S.sess[k];save();render();if(S.sess[k]){view="today";render()}return}
+ const d=e.target.closest("[data-del]");if(d){const [dt]=d.dataset.del.split("|");const i=S.tests.findIndex(x=>x.d===dt);if(i>-1){S.tests.splice(i,1);save();vTests()}return}
+ if(e.target.id==="bkcopy"){const txt=JSON.stringify(S);const ta=document.getElementById("bk");ta.value=txt;ta.select();
+  try{navigator.clipboard.writeText(txt).then(()=>msg("Sauvegarde copiée. Colle-la dans une note ou un courriel."),()=>msg("Sélectionne le texte ci-dessus et copie-le."))}catch(_){msg("Sélectionne le texte ci-dessus et copie-le.")}return}
+ if(e.target.id==="bkload"){try{const o=JSON.parse(document.getElementById("bk").value);if(!o||typeof o!=="object"||!o.done)throw 0;S=Object.assign({done:{},sess:{},log:{},tests:[]},o);save();msg("Sauvegarde restaurée !");progress()}catch(_){msg("Ce texte n'est pas une sauvegarde valide.")}return}
+ if(e.target.id==="bkreset"){const b=e.target;if(b.dataset.sure){S={done:{},sess:{},log:{},tests:S.tests};save();msg("Cases et notes remises à zéro (tests conservés).");progress();delete b.dataset.sure;b.textContent="Tout remettre à zéro"}else{b.dataset.sure=1;b.textContent="Appuie encore pour confirmer"}return}
+});
+function msg(t){const m=document.getElementById("bkmsg");if(m)m.textContent=t}
+M.addEventListener("change",e=>{
+ const c=e.target.closest("[data-ck]");if(c){const key=c.dataset.ck;S.done[key]=c.checked;const [w,s]=cur.split("-");if(!c.checked)S.sess[cur]=false;checkSess(+w,s);progress();
+  const fb=M.querySelector("[data-finish]");if(fb)fb.textContent=S.sess[cur]?"Séance terminée ✓ (annuler)":"Marquer la séance comme terminée";return}
+ const l=e.target.closest("[data-lg]");if(l){const k=l.dataset.lg;S.log[k]=S.log[k]||{};S.log[k][l.dataset.f]=l.value;save()}
+});
+M.addEventListener("submit",e=>{if(e.target.id!=="tf")return;e.preventDefault();
+ const num=v=>{v=v.trim().replace(",",".");if(!v)return null;const n=parseFloat(v);return isNaN(n)?null:n};
+ const km=v=>{v=v.trim();if(!v)return null;if(v.includes(":")){const[a,b]=v.split(":");return (+a)+(+b||0)/60}return num(v)};
+ const r={d:document.getElementById("td").value,planche:num(document.getElementById("tp").value),pompes:num(document.getElementById("to").value),km3:km(document.getElementById("tk").value),equi:num(document.getElementById("te").value)};
+ if(!r.d)return;const ex=S.tests.find(x=>x.d===r.d);if(ex){for(const k in r)if(r[k]!=null)ex[k]=r[k]}else S.tests.push(r);save();vTests()});
+const ro=new ResizeObserver(()=>{if(view==="tests")drawCharts()});ro.observe(M);
+render();
+}
+</script>
+
+<template id="guide">
+<h2 style="margin-top:6px">Guide de ta coach</h2>
+<div class="chips" style="flex-wrap:wrap">
+ <a class="tag" href="#g-allure">Allures</a><a class="tag" href="#g-prog">Progresser</a><a class="tag" href="#g-adj">Ajustements</a><a class="tag" href="#g-mal">Si j'ai mal</a><a class="tag" href="#g-sci">Pourquoi ce plan</a><a class="tag" href="#g-conseils">Conseils</a><a class="tag" href="#g-sauv">Sauvegarde</a>
+</div>
+
+<div class="card"><h3>Ton plan en bref</h3>
+<p>12 semaines, 3 séances d'environ 1 h que tu places quand tu veux. <b>Séance A</b> : hanches, tronc et cheville, puis course facile. <b>Séance B</b> : course (avec des passages plus rapides à partir de la semaine 5), puis haut du dos, posture et bras. <b>Séance C</b> : sortie longue, puis 15 min de gainage et d'étirements.</p>
+<p>Semaines 1 à 3 : reprise en marche-course pour ta cheville. Semaines 4, 8 et 12 : plus légères, avec tes tests.</p></div>
+
+<div class="card" id="g-allure"><h3>Les allures, simplement</h3>
+<table><tbody>
+<tr><td><b>Facile</b></td><td>Tu peux parler en phrases complètes. Environ 4 à 5 sur 10 d'effort. La majorité de tes minutes de course.</td></tr>
+<tr><td><b>Soutenu</b></td><td>Tu peux dire quelques mots, pas plus. Environ 7 sur 10.</td></tr>
+<tr><td><b>Tempo</b></td><td>« Confortablement difficile » : des phrases courtes. Environ 6 à 7 sur 10, une allure que tu pourrais tenir 40 à 50 minutes.</td></tr>
+<tr><td><b>Accélération</b></td><td>20 s qui montent progressivement vers vite mais relâché, jamais un sprint.</td></tr></tbody></table>
+<p class="s15">Sur ta Garmin, suis le <b>temps</b>, pas l'allure, surtout en hiver (neige, vent, côtes).</p></div>
+
+<div class="card" id="g-prog"><h3>Règles de progression</h3>
+<ul class="tips">
+<li><b>Répétitions en réserve</b> : à la fin de chaque série, tu dois sentir que tu pourrais encore en faire 2 (ou 3 au début) avec une bonne technique.</li>
+<li><b>Double progression</b> : quand tu fais toutes tes séries au haut de la fourchette (ex. 3 × 12) en gardant 2 répétitions en réserve, passe à l'haltère suivante (+5 lb) et recommence au bas de la fourchette (ex. 3 × 10).</li>
+<li><b>Sans poids</b> (pompes, planche, dead bug…) : ajoute 2 répétitions ou 5 s, puis passe à la version plus difficile.</li>
+<li><b>Pompes</b> : genoux → mains sur un comptoir pieds au sol → mains sur une marche → au sol.</li>
+<li><b>Course</b> : n'augmente pas plus vite que le plan, même si tu te sens bien. Ta cheville a besoin de temps pour s'adapter.</li></ul></div>
+
+<div class="card" id="g-adj"><h3>Ajustements</h3>
+<ul class="tips">
+<li><b>J'ai raté une séance</b> : ne la rattrape pas en doublant. Fais simplement la suivante. Si tu as manqué une semaine complète, refais la semaine précédente.</li>
+<li><b>Je suis fatiguée</b> : fais une série de moins par exercice et garde la course en facile. Si la fatigue dure plus d'une semaine, fais une semaine légère (comme la semaine 4).</li>
+<li><b>Je manque de temps</b> : garde la course et les 4 premiers exercices. Le reste peut attendre.</li>
+<li><b>Glace ou froid extrême</b> : piste intérieure, ou 30 min de marche rapide en côte + les exercices.</li></ul></div>
+
+<div class="card" id="g-mal"><h3>Si j'ai mal (règle du feu de circulation)</h3>
+<ul class="tips">
+<li><b>Vert, 0 à 3 sur 10</b> pendant l'effort et la douleur est revenue à la normale le lendemain matin : continue le plan.</li>
+<li><b>Jaune, 4 à 5 sur 10</b> ou douleur plus forte le lendemain : arrête la course, marche. Refais la semaine précédente.</li>
+<li><b>Rouge, plus de 5 sur 10</b>, tu boites, la cheville enfle ou « lâche » : arrête de courir et consulte un physiothérapeute. Garde le haut du corps et le tronc.</li>
+<li>Si la cheville reste inconfortable après 2 séances de suite, consulte un physio même si la douleur est faible.</li></ul>
+<p class="cite">Cette règle n'est pas tirée des articles joints : c'est une méthode courante en physiothérapie pour reprendre la course après une blessure de surcharge.</p></div>
+
+<div class="card" id="g-sci"><h3>Pourquoi ce plan (les articles)</h3>
+<p><b>Hanches et tronc pour prévenir les blessures.</b> Dans l'étude Run RCT, 325 coureurs débutants (75 % de femmes) qui faisaient 8 exercices hanches et tronc, 20 à 35 min avant la course, 2 fois par semaine, avec une résistance qui augmente et des séries « lourdes mais bien faites », ont eu 39 % moins de blessures de surcharge et 52 % moins de blessures importantes que le groupe qui s'étirait. D'où la séance A avec 8 exercices et le renforcement placé avant la course.</p>
+<p class="cite">Leppänen et al. 2024, British Journal of Sports Medicine (Run RCT).</p>
+<p><b>Ce qui ne marche pas.</b> Chez 720 marathoniens, 10 minutes d'exercices au poids du corps, 3 fois par semaine, seuls à la maison et sans vraie progression n'ont pas réduit les blessures. C'est pour ça que ton plan utilise des haltères, une progression claire et cette appli pour rester régulière. Fait à noter : leurs blessures se concentraient dans les semaines les plus chargées, avant la course.</p>
+<p class="cite">Toresdahl et al. 2020, Sports Health.</p>
+<p><b>Ta cheville.</b> Dans Run RCT, le programme centré sur la cheville et le pied n'a pas réduit les blessures de surcharge. Les montées sur la pointe sont donc là pour redonner de la force à ta cheville après ta blessure, pas comme protection prouvée. La reprise de course suit une hausse douce, proche de celle de l'étude (environ 30 minutes de plus par semaine sur 6 semaines).</p>
+<p class="cite">Leppänen et al. 2024.</p>
+<p><b>Bras fermes et force.</b> Une méta-analyse de 24 études chez les femmes montre de gros gains de force. Les gains sont plus grands avec 3 jours ou plus par semaine, avec 3 à 4 séries par exercice pour le haut du corps, avec plus de volume pour le bas du corps, et un peu plus chez les 18-30 ans. D'où le haut du corps dans les 3 séances et 3 à 4 séries à partir de la semaine 5.</p>
+<p class="cite">Hagstrom et al. 2020, Sports Medicine.</p>
+<p><b>Posture.</b> Une méta-analyse de 22 études sur la posture « tête vers l'avant, épaules enroulées, dos voûté » montre que les programmes qui combinent renforcement (cou profond, haut du dos, omoplates) et étirements (pectoraux, côtés du cou) améliorent les trois angles. Les programmes duraient souvent 6 à 12 semaines, 3 fois par semaine. D'où les rentrées du menton et l'ouverture du livre à chaque échauffement, le rowing, l'oiseau, les Y-T et les étirements de pectoraux.</p>
+<p class="cite">Sepehri et al. 2024, BMC Musculoskeletal Disorders.</p>
+<p><b>Abdos.</b> La petite étude ABS+FLEX (13 femmes en surpoids de 35 à 55 ans, sans groupe témoin) a trouvé une taille plus fine de 5 cm, mais en même temps qu'une perte de 5 kg. C'est une preuve faible, et elle ne te ressemble pas beaucoup. Retiens que des abdos plus fermes viennent du gainage, et qu'un ventre plus « dessiné » dépend surtout du pourcentage de gras total, pas d'exercices d'abdos ciblés.</p>
+<p class="cite">Aftimichuk et Polyakova 2023, MOJ Sports Medicine.</p>
+<p><b>Semaines légères.</b> Aucun des articles ne teste directement les semaines plus légères. Je les ajoute parce que les blessures surviennent surtout pendant les périodes les plus chargées, et c'est une pratique courante des entraîneurs.</p></div>
+
+<div class="card" id="g-conseils"><h3>Conseils pour de meilleurs résultats</h3>
+<ul class="tips">
+<li><b>Avant une séance</b> (1 à 2 h avant) : une collation facile à digérer, ex. banane + yogourt, ou rôtie au beurre d'arachide.</li>
+<li><b>Après une séance</b> (dans les 2 h) : un repas ou une collation avec des protéines, ex. œufs, yogourt grec, tofu, poulet, lait au chocolat. Vise une source de protéines à chacun de tes 3 repas.</li>
+<li><b>Hydratation</b> : un verre d'eau au réveil, une gourde pendant tes études, 1 à 2 verres après la course. Ton urine doit être jaune pâle. En hiver, on a moins soif mais on transpire quand même.</li>
+<li><b>Sommeil</b> : tes 7 h 45 sont une bonne base. Pour te sentir plus reposée, garde la même heure de coucher, et évite l'écran les 30 dernières minutes.</li>
+<li><b>Posture pendant tes 9 h d'études</b> : écran à hauteur des yeux, toutes les 30-45 min lève-toi 1 minute et fais 5 rentrées du menton et 5 ouvertures d'épaules (serre les omoplates). Le meilleur changement de posture, c'est de changer souvent de posture.</li>
+<li><b>Prévention en course</b> : la plupart de tes minutes en facile, souliers de moins de 600-800 km, pas plus d'une séance « rapide » par semaine, et ne saute pas l'échauffement de la cheville.</li>
+<li><b>Tests toutes les 4 semaines</b> (semaines 4, 8, 12) : planche, pompes sur les genoux, 3 km, équilibre sur la jambe blessée, photo de posture de profil.</li>
+<li><b>Signes que tu progresses</b> : tu montes d'haltère, la course facile te semble plus facile pour le même temps, tu tiens la planche plus longtemps, la tension au cou diminue en fin de journée, la cheville reste à 0-1 sur 10, et ta tête touche le mur sans lever le menton.</li>
+<li><b>Après les 12 semaines</b> : pour ton demi-marathon, il faudra des sorties longues de plus d'une heure (jusqu'à 1 h 45 - 2 h). On pourra bâtir un deuxième bloc de 10-12 semaines.</li>
+<li><b>Petit achat utile</b> : un jeu d'élastiques de résistance (environ 20 $) pour varier le travail des épaules et des hanches.</li></ul></div>
+
+<div class="card" id="g-sauv"><h3>Sauvegarde</h3>
+<p class="s15">Tes cases et notes restent dans ce navigateur, sur ce téléphone. Pour ne rien perdre, copie une sauvegarde de temps en temps et garde-la dans une note.</p>
+<textarea id="bk" aria-label="Sauvegarde" placeholder="Ta sauvegarde apparaîtra ici, ou colle une sauvegarde pour la restaurer."></textarea>
+<div class="row" style="margin-top:8px"><button class="btn sm" id="bkcopy">Copier ma sauvegarde</button><button class="btn alt sm" id="bkload">Restaurer</button><button class="btn alt sm" id="bkreset">Tout remettre à zéro</button></div>
+<p class="s15" id="bkmsg" role="status"></p></div>
+</template>
+</body>
+</html>
